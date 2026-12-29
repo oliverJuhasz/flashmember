@@ -15,6 +15,7 @@ internal object Icons {
     val Check = line("Check", "M4 12.5l5.5 5.5L20 7")
     val Close = line("Close", "M6 6l12 12M18 6L6 18")
     val Plus = line("Plus", "M12 5v14M5 12h14")
+    val Minus = line("Minus", "M5 12h14")
     val Edit = line("Edit", "M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8.5 19z")
     val Bin = line("Bin", "M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13")
     val More = line("More", "M12 5v.01M12 12v.01M12 19v.01", width = 3f)
