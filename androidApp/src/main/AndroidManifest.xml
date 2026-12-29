@@ -18,9 +18,14 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Flashmember">
 
-        <!-- singleTask: a tap on a widget always reaches the one flashy screen that is already there. -->
+        <!--
+            singleTask: a tap on a widget always reaches the one flashy screen that is already there.
+            configChanges: turning the phone redraws the screen in place, because starting it over would count as
+            leaving and end a flashy that can still be undone.
+        -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
