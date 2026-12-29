@@ -15,4 +15,15 @@ class AppTest : ScreenTest() {
         onNodeWithText("Leaving home").performClick()
         onNodeWithText("Wallet").assertIsDisplayed()
     }
+
+    @Test
+    fun a_full_phone_gets_a_warning() = onPhone {
+        phoneIsFull = true
+        app.createList("Pool")
+        setContent { FlashmemberApp(app) }
+        onNodeWithText("can’t store changes", substring = true).assertIsDisplayed()
+        onNodeWithText("Flashmember").assertIsDisplayed()
+        onNodeWithText("Pool").assertIsDisplayed()
+        screenshot("full-phone")
+    }
 }

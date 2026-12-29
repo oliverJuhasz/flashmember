@@ -140,7 +140,7 @@ private fun ListEditor(app: Flashmember, state: FlashmemberState, list: ListStat
             onDismiss = close,
         )
         ListDialog.AddKit -> AddKitDialog(
-            kits = state.kits.filter { kit -> !kit.isAlways && list.entries.none { it is EntryState.Kit && it.id == kit.id } },
+            kits = state.kitsToAdd(list),
             onPick = { app.addKit(list.id, it.id); close() },
             onNew = { dialog = ListDialog.NewKit },
             onDismiss = close,

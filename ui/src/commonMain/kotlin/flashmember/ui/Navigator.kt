@@ -8,8 +8,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import flashmember.core.KitId
 import flashmember.core.ListId
 
-/** Where the person can be in the app. */
+/** Where the person can be in the app. [id] is also what is stored to return there. */
 sealed interface Screen {
+    val id: String
+        get() = when (this) {
+            Overview -> "overview"
+            is Flashy -> "flashy:${list.value}"
+            is EditList -> "list:${list.value}"
+            is EditKit -> "kit:${kit.value}"
+            Settings -> "settings"
+        }
+
     data object Overview : Screen
     data class Flashy(val list: ListId) : Screen
     data class EditList(val list: ListId) : Screen
@@ -24,6 +33,8 @@ class Navigator internal constructor(screens: List<Screen>) {
 
     val current: Screen get() = stack.last()
     val canGoBack: Boolean get() = stack.size > 1
+
+    operator fun contains(screen: Screen): Boolean = screen in stack
 
     fun goTo(screen: Screen) {
         if (screen != current) stack.add(screen)
@@ -44,15 +55,7 @@ class Navigator internal constructor(screens: List<Screen>) {
         /** Lets the person return to the same screen after Android has closed the app in the background. */
         val Saver = listSaver<Navigator, String>(
             save = { navigator ->
-                navigator.stack.map {
-                    when (it) {
-                        Screen.Overview -> "overview"
-                        is Screen.Flashy -> "flashy:${it.list.value}"
-                        is Screen.EditList -> "list:${it.list.value}"
-                        is Screen.EditKit -> "kit:${it.kit.value}"
-                        Screen.Settings -> "settings"
-                    }
-                }
+                navigator.stack.map { it.id }
             },
             restore = { saved ->
                 Navigator(

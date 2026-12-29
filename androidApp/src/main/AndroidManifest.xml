@@ -20,12 +20,12 @@
 
         <!--
             singleTask: a tap on a widget always reaches the one flashy screen that is already there.
-            configChanges: turning the phone redraws the screen in place, because starting it over would count as
+            configChanges: turning the phone or its dark mode redraws the screen in place, because starting it over would count as
             leaving and end a flashy that can still be undone.
         -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">

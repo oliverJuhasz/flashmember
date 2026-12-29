@@ -6,7 +6,7 @@
 set -euo pipefail
 
 apk=$1
-app=io.github.oliverjuhasz.flashmember
+app=io.github.oliverjuhasz.flashmember.test
 files=/data/data/$app/files
 
 fail() { echo "FAILED: $1"; exit 1; }

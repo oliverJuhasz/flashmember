@@ -2,6 +2,7 @@ package flashmember.android
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -49,6 +50,12 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         tapped = intent.listToStart
         navigator?.let(::showTapped)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // The icons in the system bars have to follow dark mode.
+        enableEdgeToEdge()
     }
 
     override fun onStart() {

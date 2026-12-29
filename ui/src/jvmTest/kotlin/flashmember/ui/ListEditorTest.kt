@@ -10,6 +10,8 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -76,6 +78,34 @@ class ListEditorTest : EditingTest() {
         onNodeWithTag("Drag Boots", useUnmergedTree = true).performTouchInput { up() }
         waitForIdle()
         assertEquals(listOf("Map", "Boots", "Compass"), entries(walk))
+    }
+
+    @Test
+    fun the_same_item_is_dragged_again() = onPhone {
+        openWalk()
+        repeat(2) {
+            onNodeWithTag("Drag Boots", useUnmergedTree = true).performTouchInput {
+                down(center)
+                repeat(20) { moveBy(Offset(0f, 8f)); advanceEventTime(16) }
+            }
+            waitForIdle()
+            onNodeWithTag("Drag Boots", useUnmergedTree = true).performTouchInput { up() }
+            waitForIdle()
+        }
+        assertEquals(listOf("Map", "Compass", "Boots"), entries(walk))
+    }
+
+    @Test
+    fun coming_back_from_a_kit_leaves_a_long_list_where_it_was() = onPhone {
+        repeat(30) { app.addItem(walk, "Thing $it") }
+        app.addKit(walk, kit("Hiking", "Rope"))
+        openWalk()
+        onNode(hasScrollToIndexAction()).performScrollToIndex(33)
+        tap("Hiking")
+        waitForIdle()
+        runOnIdle { navigator.back() }
+        waitForIdle()
+        onNodeWithText("Hiking").assertIsDisplayed()
     }
 
     @Test

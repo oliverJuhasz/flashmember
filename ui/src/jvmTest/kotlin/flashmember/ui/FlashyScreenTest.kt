@@ -2,11 +2,13 @@ package flashmember.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -25,6 +27,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import flashmember.core.Ending
@@ -60,6 +63,30 @@ class FlashyScreenTest : ScreenTest() {
         onNodeWithText(name).performTouchInput { swipeRight() }
         waitForIdle()
     }
+
+    @Test
+    fun clearing_the_last_item_goes_straight_to_all_done() = onPhone {
+        open()
+        left.dropLast(1).forEach { swipeAway(it) }
+        mainClock.autoAdvance = false
+        onNodeWithText("Lock the door").performTouchInput { swipeRight() }
+        repeat(40) {
+            mainClock.advanceTimeByFrame()
+            onAllNodesWithText("Pick what applies today").assertCountEquals(0)
+        }
+        onNodeWithText("All done").assertIsDisplayed()
+    }
+
+    @Test
+    fun typing_still_works_on_a_phone_on_its_side() =
+        runSkikoComposeUiTest(size = Size(1600f, 280f), density = Density(2f)) {
+            open()
+            onNode(hasSetTextAction()).assertHeightIsAtLeast(48.dp)
+            onNode(hasSetTextAction()).performTextInput("Gift")
+            onNode(hasSetTextAction()).performImeAction()
+            waitForIdle()
+            assertEquals("Gift", left[left.lastIndex - 1])
+        }
 
     @Test
     fun swiping_either_way_clears_an_item_and_counts_down() = onPhone {

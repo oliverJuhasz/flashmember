@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -180,60 +181,68 @@ private fun ActiveFlashy(
         if (!visible) listState.animateScrollToItem(position)
     }
 
-    ScreenFrame(
-        bar = {
-            TopBar(flashy.name, onBack = onBack) {
-                IconAction(Icons.Bin, "Throw away", onClick = { app.discard(list) })
-            }
-        },
-    ) {
-        Column {
-            ItemsLeft(flashy)
-            Box(Modifier.weight(1f)) {
-                LazyColumn(
-                    state = listState,
-                    contentPadding = PaddingValues(start = ScreenEdge, end = ScreenEdge, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    item(key = "optional kits") {
-                        OptionalKits(flashy.optionalKits, Modifier.animateItem()) { kit ->
-                            if (kit.picked) app.unpickKit(list, kit.id) else app.pickKit(list, kit.id)
-                        }
-                    }
-                    items(others, key = { it.key }) { item ->
-                        ItemRow(item, onClear = { app.clear(list, item.id) }, onKeep = { app.keepForNextTime(list, item.id) })
-                    }
-                    if (lastThings.isNotEmpty()) {
-                        item(key = "last things") { SmallHeading("Last things", Modifier.animateItem().padding(top = 12.dp)) }
-                    }
-                    items(lastThings, key = { it.key }) { item ->
-                        ItemRow(item, onClear = { app.clear(list, item.id) }, onKeep = { app.keepForNextTime(list, item.id) })
+    // On a phone on its side with the keyboard up, there is only room for what is being typed.
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        ScreenFrame(
+            bar = {
+                if (maxHeight >= RoomForBar) {
+                    TopBar(flashy.name, onBack = onBack) {
+                        IconAction(Icons.Bin, "Throw away", onClick = { app.discard(list) })
                     }
                 }
-                NoticeBar(notice, Modifier.align(Alignment.BottomCenter))
-            }
-            BottomBar(
-                canUndo = flashy.canUndo,
-                onUndo = onUndo,
-                onAdd = { name ->
-                    when (val result = app.addOneOffItem(list, name)) {
-                        is AddResult.Added -> onNotice(Notice(result.name))
-                        is AddResult.AlreadyThere -> onNotice(Notice(result.name, "${result.name} is already here"))
-                        is AddResult.BroughtBack -> onNotice(Notice(result.name, "${result.name} is back"))
-                        AddResult.NoName -> {}
+            },
+        ) {
+            Column {
+                if (this@BoxWithConstraints.maxHeight >= RoomForCount) ItemsLeft(flashy)
+                Box(Modifier.weight(1f)) {
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = PaddingValues(start = ScreenEdge, end = ScreenEdge, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        item(key = "optional kits") {
+                            OptionalKits(flashy.optionalKits, Modifier.animateItem()) { kit ->
+                                if (kit.picked) app.unpickKit(list, kit.id) else app.pickKit(list, kit.id)
+                            }
+                        }
+                        items(others, key = { it.key }) { item ->
+                            ItemRow(item, onClear = { app.clear(list, item.id) }, onKeep = { app.keepForNextTime(list, item.id) })
+                        }
+                        if (lastThings.isNotEmpty()) {
+                            item(key = "last things") { SmallHeading("Last things", Modifier.animateItem().padding(top = 12.dp)) }
+                        }
+                        items(lastThings, key = { it.key }) { item ->
+                            ItemRow(item, onClear = { app.clear(list, item.id) }, onKeep = { app.keepForNextTime(list, item.id) })
+                        }
                     }
-                },
-            )
+                    NoticeBar(notice, Modifier.align(Alignment.BottomCenter))
+                }
+                BottomBar(
+                    canUndo = flashy.canUndo,
+                    onUndo = onUndo,
+                    onAdd = { name ->
+                        when (val result = app.addOneOffItem(list, name)) {
+                            is AddResult.Added -> onNotice(Notice(result.name))
+                            is AddResult.AlreadyThere -> onNotice(Notice(result.name, "${result.name} is already here"))
+                            is AddResult.BroughtBack -> onNotice(Notice(result.name, "${result.name} is back"))
+                            AddResult.NoName -> {}
+                        }
+                    },
+                )
+            }
         }
     }
 }
+
+private val RoomForBar = 240.dp
+private val RoomForCount = 360.dp
 
 private val FlashyItemState.key get() = "item:${id.value}"
 
 @Composable
 private fun ItemsLeft(flashy: FlashyState) {
-    val nothingYet = flashy.items.isEmpty()
+    val nothingYet = flashy.items.isEmpty() && flashy.clearedCount == 0
     Column(Modifier.fillMaxWidth().padding(horizontal = ScreenEdge).padding(bottom = 12.dp)) {
         Text(
             if (nothingYet) "Pick what applies today" else "${flashy.items.size} left",
@@ -434,7 +443,7 @@ private fun BottomBar(canUndo: Boolean, onUndo: () -> Unit, onAdd: (String) -> U
             singleLine = true,
             trailingIcon = if (typed.isBlank()) null else { { IconAction(Icons.Plus, "Add", ::add) } },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { add() }),
+            keyboardActions = KeyboardActions(onDone = { if (typed.isBlank()) defaultKeyboardAction(ImeAction.Done) else add() }),
             shape = MaterialTheme.shapes.medium,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,

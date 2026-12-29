@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import okio.IOException
 
 /**
  * All rules about lists, kits, items and flashies. Actions go in, and [state] shows the result right away.
@@ -23,10 +24,23 @@ import kotlinx.serialization.json.Json
  */
 class Flashmember(private val storage: Storage, private val clock: Clock = Clock.System) {
     private var library: Library = loadLibrary()
-    private var flashies: List<Flashy> = loadFlashies().withoutGone(library)
-    private val current = MutableStateFlow(describe())
+    private var flashies: List<Flashy> = loadFlashies()
 
-    val state: StateFlow<FlashmemberState> = current.asStateFlow()
+    /** Documents whose last write failed, for example because the phone is full. They are tried again. */
+    private val unsaved = mutableSetOf<Document>()
+    private val current: MutableStateFlow<FlashmemberState>
+
+    val state: StateFlow<FlashmemberState>
+
+    init {
+        // What expired while the app was closed has to leave the storage too, or a longer kill time would revive it.
+        val saved = flashies
+        flashies = flashies.withoutGone(library)
+        if (flashies != saved) save(Document.Flashies)
+        if (storage.read(Document.Library) == null) save(Document.Library)
+        current = MutableStateFlow(describe())
+        state = current.asStateFlow()
+    }
 
     /** Brings [state] up to date with the clock. */
     fun refresh() = change { }
@@ -251,8 +265,8 @@ class Flashmember(private val storage: Storage, private val clock: Clock = Clock
         action()
         library = library.withoutUnusedItems()
         flashies = flashies.withoutGone(library)
-        if (library != libraryBefore) saveLibrary()
-        if (flashies != flashiesBefore) saveFlashies()
+        if (library != libraryBefore || Document.Library in unsaved) save(Document.Library)
+        if (flashies != flashiesBefore || Document.Flashies in unsaved) save(Document.Flashies)
         current.value = describe()
     }
 
@@ -353,6 +367,7 @@ class Flashmember(private val storage: Storage, private val clock: Clock = Clock
             flashies = flashies.associate { it.listId to it.toState() },
             killTimeHours = library.killTimeHours,
             nextExpiry = active.minOfOrNull { it.expiry(library) },
+            isSaved = unsaved.isEmpty(),
         )
     }
 
@@ -362,7 +377,7 @@ class Flashmember(private val storage: Storage, private val clock: Clock = Clock
      */
     private fun loadLibrary(): Library {
         storage.read(Document.Library)?.let { return json.decodeFromString(Library.serializer(), it) }
-        return exampleLibrary(::newId).also { storage.write(Document.Library, json.encodeToString(Library.serializer(), it)) }
+        return exampleLibrary(::newId)
     }
 
     /** Unreadable flashies are given up, because they are disposable and the app must still open. */
@@ -372,12 +387,19 @@ class Flashmember(private val storage: Storage, private val clock: Clock = Clock
         emptyList()
     }
 
-    private fun saveLibrary() = storage.write(Document.Library, json.encodeToString(Library.serializer(), library))
-
-    private fun saveFlashies() = storage.write(
-        Document.Flashies,
-        json.encodeToString(ListSerializer(Flashy.serializer()), flashies.filter { it.ending == null }),
-    )
+    /** Goes on without saving when that fails, because a flashy is still useful on a full phone. */
+    private fun save(document: Document) {
+        val text = when (document) {
+            Document.Library -> json.encodeToString(Library.serializer(), library)
+            Document.Flashies -> json.encodeToString(ListSerializer(Flashy.serializer()), flashies.filter { it.ending == null })
+        }
+        try {
+            storage.write(document, text)
+            unsaved -= document
+        } catch (_: IOException) {
+            unsaved += document
+        }
+    }
 
     @OptIn(ExperimentalUuidApi::class)
     private fun newId() = Uuid.random().toString()

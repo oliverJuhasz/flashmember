@@ -21,9 +21,15 @@ data class FlashmemberState(
     val killTimeHours: Int,
     /** When the next active flashy expires if nobody touches it, or null without active flashies. */
     val nextExpiry: Instant?,
+    /** False while the phone refuses to store changes, which are then lost when the app closes. */
+    val isSaved: Boolean,
 ) {
     fun list(id: ListId): ListState? = lists.find { it.id == id }
     fun kit(id: KitId): KitState? = kits.find { it.id == id }
+
+    /** The kits that can still be added to [list]. */
+    fun kitsToAdd(list: ListState): List<KitState> =
+        kits.filter { kit -> !kit.isAlways && list.entries.none { it is EntryState.Kit && it.id == kit.id } }
 }
 
 data class ItemState(val id: ItemId, val name: String, val lastThing: Boolean)
@@ -34,7 +40,10 @@ data class ListState(
     /** The list's own items and kits, in order. The Always kit is part of every list and is not repeated here. */
     val entries: List<EntryState>,
     val duplicates: List<DuplicateItem>,
-    /** How many items the active flashy has left, or null when the list has no active flashy. */
+    /**
+     * How many items the active flashy has left, or null when the list has no active flashy. Zero means that
+     * the flashy still waits for the first optional kit to be picked.
+     */
     val itemsLeft: Int?,
 )
 

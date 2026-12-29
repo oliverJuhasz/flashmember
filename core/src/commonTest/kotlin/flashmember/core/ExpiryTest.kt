@@ -93,6 +93,16 @@ abstract class ExpiryRules(storage: Storage) : CoreTest(storage) {
     }
 
     @Test
+    fun a_flashy_that_expired_while_the_app_was_closed_never_comes_back() {
+        clock.pass(13.hours)
+        restart()
+        assertNull(state.flashies[errand])
+        app.setKillTime(48)
+        restart()
+        assertNull(state.flashies[errand])
+    }
+
+    @Test
     fun the_kill_time_is_remembered_and_is_at_least_an_hour() {
         app.setKillTime(30)
         restart()

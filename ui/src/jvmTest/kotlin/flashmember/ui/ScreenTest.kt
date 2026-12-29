@@ -12,6 +12,7 @@ import flashmember.core.Document
 import flashmember.core.Flashmember
 import flashmember.core.Storage
 import java.io.File
+import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -32,11 +33,15 @@ class TestClock : Clock {
 @OptIn(ExperimentalTestApi::class)
 abstract class ScreenTest {
     protected val clock = TestClock()
+    protected var phoneIsFull = false
     protected val app = Flashmember(
         object : Storage {
             private val documents = mutableMapOf<Document, String>()
             override fun read(document: Document) = documents[document]
-            override fun write(document: Document, text: String) { documents[document] = text }
+            override fun write(document: Document, text: String) {
+                if (phoneIsFull) throw IOException("No space left")
+                documents[document] = text
+            }
         },
         clock,
     )

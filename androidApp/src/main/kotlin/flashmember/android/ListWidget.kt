@@ -2,6 +2,7 @@ package flashmember.android
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.annotation.ColorRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -68,7 +69,7 @@ class ListWidget : GlanceAppWidget() {
                 left == null -> Face(list.name, detail = null, active = false, MainActivity.startIntent(context, list.id))
                 else -> Face(
                     title = list.name,
-                    detail = context.getString(R.string.widget_items_left, left),
+                    detail = if (left == 0) context.getString(R.string.widget_started) else context.getString(R.string.widget_items_left, left),
                     active = true,
                     onTap = MainActivity.startIntent(context, list.id),
                 )
@@ -145,7 +146,14 @@ class ListWidget : GlanceAppWidget() {
     }
 }
 
-private val QuietText = ColorProvider(day = Color(0xFF12161C), night = Color(0xFFF1F4F7))
+/**
+ * Before Android 12, a widget keeps the text colour of its last update when the phone turns dark, while its
+ * background follows at once. The widget stays light there (see values-night-v31), so that it stays readable.
+ */
+private val QuietText = ColorProvider(
+    day = Color(0xFF12161C),
+    night = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Color(0xFFF1F4F7) else Color(0xFF12161C),
+)
 
 /** A colour that is the same in light and dark. */
 @Composable

@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,15 +116,17 @@ internal fun <T> EntryColumn(
     ) {
         header()
         items(shown, key = key) { entry ->
+            // The library holds on to the first function it gets, so that one has to look up the latest order.
+            val letGo by rememberUpdatedState {
+                val from = entries.indexOfFirst { key(it) == key(entry) }
+                val to = shown.indexOfFirst { key(it) == key(entry) }
+                if (from != to) onMove(from, to)
+            }
             ReorderableItem(reordering, key = key(entry)) { isDragging ->
                 val index = entries.indexOfFirst { key(it) == key(entry) }
                 val handle = Modifier.draggableHandle(
                     onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
-                    onDragStopped = {
-                        val from = entries.indexOfFirst { key(it) == key(entry) }
-                        val to = shown.indexOfFirst { key(it) == key(entry) }
-                        if (from != to) onMove(from, to)
-                    },
+                    onDragStopped = { letGo() },
                 )
                 val actions = buildList {
                     if (index > 0) add(CustomAccessibilityAction("Move up") { onMove(index, index - 1); true })

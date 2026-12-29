@@ -14,7 +14,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-internal const val App = "io.github.oliverjuhasz.flashmember"
+internal const val App = "io.github.oliverjuhasz.flashmember.test"
 private const val MainActivity = "$App/flashmember.android.MainActivity"
 private const val Patience = 30_000L
 

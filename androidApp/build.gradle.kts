@@ -12,7 +12,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.oliverjuhasz.flashmember"
+        // Test builds have an id of their own. The key below is public, so an app from the Play Store, signed
+        // with a secret key, could never replace them. This way the two can be on a phone together.
+        applicationId = "io.github.oliverjuhasz.flashmember.test"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Every GitHub build counts up, so that it installs over the one before.
