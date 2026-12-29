@@ -37,8 +37,9 @@ class SmokeTest {
     @Test
     fun a_flashy_survives_the_app_being_closed_by_android() {
         openApp()
+        val list = see("Leaving home")
         screenshot("overview")
-        see("Leaving home").click()
+        list.click()
         see("Phone")
         screenshot("flashy")
         swipeAway("Wallet")
