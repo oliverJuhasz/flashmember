@@ -95,6 +95,7 @@ jobs:
         if: failure()
         run: |
           find androidApp/smokeTest/build/outputs/androidTest-results -name '*.xml' -exec grep -hA 12 '<failure' {} + || true
+          "$ANDROID_HOME/platform-tools/adb" logcat -d -b main,system,crash | grep -E 'AndroidRuntime|AppWidget|Glance|ActivityTaskManager|flashmember' | tail -150
 
       # Temporary, while the first version is being made: artifacts can't be opened from where it is written.
       - name: Print the screenshots

@@ -8,6 +8,7 @@
     <application android:label="Flashmember smoke test">
         <activity
             android:name=".HomeScreen"
+            android:launchMode="singleTask"
             android:exported="true"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
     </application>
