@@ -2,4 +2,8 @@
 <resources>
     <color name="flash">#FFCB1F</color>
     <color name="ink">#12161C</color>
+
+    <!-- The same as the app's own background, so that the first frame doesn't flicker. -->
+    <color name="background">#EFF2F5</color>
+    <color name="widget_surface">#FFFFFF</color>
 </resources>

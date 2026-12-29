@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Flashmember</string>
+
+    <string name="widget_label">Start a list</string>
+    <string name="widget_description">Opens one list\'s flashy with one tap and shows how many items are left</string>
+    <string name="widget_items_left">%1$d left</string>
+    <string name="widget_no_list">No list yet</string>
+    <string name="widget_list_deleted">List deleted</string>
+    <string name="widget_choose_list">Tap to choose</string>
+    <string name="widget_preview_name">Leaving home</string>
+    <string name="widget_preview_left">4 left</string>
+
+    <string name="choose_list_title">Which list is this for?</string>
+    <string name="choose_list_none">There are no lists yet. Make one in the app and then add the widget again.</string>
+    <string name="choose_list_open_app">Open Flashmember</string>
 </resources>

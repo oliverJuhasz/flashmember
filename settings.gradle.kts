@@ -31,3 +31,4 @@ rootProject.name = "flashmember"
 include(":core")
 include(":ui")
 include(":androidApp")
+include(":androidApp:smokeTest")

@@ -1,0 +1,4 @@
+# The app's own code is small and nearly all of it runs on the way to a flashy, so Android may compile
+# all of it ahead of time. Compose brings its own profile.
+Lflashmember/**;
+HSPLflashmember/**;->**(**)**
