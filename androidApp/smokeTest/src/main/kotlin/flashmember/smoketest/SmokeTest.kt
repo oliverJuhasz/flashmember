@@ -79,12 +79,19 @@ class SmokeTest {
     fun a_cold_start_is_quick() {
         openApp()
         see("Leaving home")
+        report("cold start right after installing", coldStarts())
+        // What Android does by itself at night, with the baseline profile that comes with the app.
+        shell("cmd package compile -m speed-profile -f $App")
+        report("cold start once Android has optimised the app", coldStarts())
+    }
+
+    private fun coldStarts(): String {
         val times = List(7) {
             shell("am force-stop $App")
             Thread.sleep(1_000)
             openApp().lines().first { it.startsWith("TotalTime:") }.substringAfter(':').trim().toInt()
         }
-        report("cold start of the app, median of ${times.size}", "${times.sorted()[times.size / 2]} ms, from $times")
+        return "median ${times.sorted()[times.size / 2]} ms, from $times"
     }
 
     private fun openApp() = shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $MainActivity")

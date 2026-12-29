@@ -91,6 +91,27 @@ jobs:
       - name: Try the app
         run: ./gradlew :androidApp:smokeTest:connectedReleaseAndroidTest
 
+      - name: Show what failed
+        if: failure()
+        run: |
+          find androidApp/smokeTest/build/outputs/androidTest-results -name '*.xml' -exec grep -hA 12 '<failure' {} + || true
+
+      # Temporary, while the first version is being made: artifacts can't be opened from where it is written.
+      - name: Print the screenshots
+        if: always()
+        run: |
+          pip install --quiet --break-system-packages pillow
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for path in sorted(glob.glob("androidApp/smokeTest/build/outputs/connected_android_test_additional_output/**/*.png", recursive=True)):
+              image = Image.open(path).convert("RGB")
+              image.thumbnail((400, 900))
+              data = io.BytesIO()
+              image.save(data, "JPEG", quality=60)
+              print("SCREENSHOT", os.path.basename(path), base64.b64encode(data.getvalue()).decode())
+          PY
+
       - name: Show the measured times
         if: always()
         run: find androidApp/smokeTest/build/outputs -name times.txt -exec cat {} + | tee -a "$GITHUB_STEP_SUMMARY"
