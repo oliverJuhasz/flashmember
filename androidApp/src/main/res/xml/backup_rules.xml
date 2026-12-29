@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Only what stays is backed up: naming one file leaves out everything else. -->
+<full-backup-content>
+    <include domain="file" path="library.json" />
+</full-backup-content>
