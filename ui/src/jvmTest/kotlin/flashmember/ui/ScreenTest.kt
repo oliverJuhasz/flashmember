@@ -18,17 +18,20 @@ import kotlin.time.Instant
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 
+/** Time that only moves when a test says so. */
+class TestClock : Clock {
+    private var now = Instant.parse("2027-01-04T07:30:00Z")
+    override fun now() = now
+    fun pass(time: Duration) { now += time }
+}
+
 /**
  * The base of the screen tests. They use the real core and check what the person sees, not the rules,
  * which have their own tests in the core.
  */
 @OptIn(ExperimentalTestApi::class)
 abstract class ScreenTest {
-    protected val clock = object : Clock {
-        var now = Instant.parse("2027-01-04T07:30:00Z")
-        override fun now() = now
-        fun pass(time: Duration) { now += time }
-    }
+    protected val clock = TestClock()
     protected val app = Flashmember(
         object : Storage {
             private val documents = mutableMapOf<Document, String>()

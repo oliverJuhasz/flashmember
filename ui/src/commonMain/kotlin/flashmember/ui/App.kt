@@ -1,11 +1,13 @@
 package flashmember.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import flashmember.core.Flashmember
 import flashmember.core.ListId
@@ -22,13 +24,16 @@ fun FlashmemberApp(
     app: Flashmember,
     navigator: Navigator = rememberNavigator(),
     shakes: Flow<Unit> = emptyFlow(),
+    dark: Boolean = isSystemInDarkTheme(),
 ) {
     val state by app.state.collectAsState()
-    FlashmemberTheme {
+    FlashmemberTheme(dark) {
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
             when (val screen = navigator.current) {
                 Screen.Overview -> OverviewScreen(app, state, navigator)
-                is Screen.Flashy -> FlashyScreen(app, state.flashies[screen.list], shakes, onLeave = navigator::back)
+                is Screen.Flashy -> key(screen.list) {
+                    FlashyScreen(app, state.flashies[screen.list], shakes, onLeave = navigator::back)
+                }
                 is Screen.EditList -> ListEditor(app, state, screen.list, navigator)
                 is Screen.EditKit -> KitEditor(app, state, screen.kit, navigator)
                 Screen.Settings -> SettingsScreen(app, state, onLeave = navigator::back)
