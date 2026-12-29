@@ -1,39 +1,49 @@
 # Flashmember
 
-Quick, throwaway lists for people with attention deficit, for moments such as gathering everything before leaving the house. A list exists only while it is being used; the sublists it is made from stay.
+Quick, throwaway checklists for people with attention deficit, for moments such as gathering everything before leaving the house. Lists are set up once and stay; the checklists made from them vanish after use.
 
 ## Language
 
 ### What stays
 
+**List**:
+A lasting blueprint for one occasion, such as "Leaving home", made of items, sublists or both.
+_Avoid_: Template, project
+
 **Sublist**:
-A named, lasting group of items for one situation, such as "Bad weather" or "7 days away". The person sets it up once and picks it when creating a list.
-_Avoid_: Template, category, saved list
+A lasting, reusable group of items for one condition or topic, such as "Expecting cold weather" or "Going hiking". A change to a sublist changes every list that uses it.
+_Avoid_: Category, tag
+
+**Always**:
+The one sublist that is part of every list automatically, for things such as wallet and phone.
+_Avoid_: Default, favourites
+
+**Item**:
+One thing to take, such as "wallet", or to do, such as "feed the fish". It can belong to several lists and sublists.
+_Avoid_: Task, to-do, entry
 
 ### What goes away
 
-**List**:
-A short-lived set of items to check right now, made by combining sublists. It is never saved for later or revisited once gone.
-_Avoid_: Checklist, note, project
+**Checklist**:
+The disposable copy of a list that the person works through right now. It holds each item only once, and it is never saved or revisited.
+_Avoid_: List, note
+
+**One-off item**:
+An item added to a single checklist, which goes away with it.
+_Avoid_: Temporary item, extra
 
 **Finished**:
-The state of a list whose every item is ticked off. A finished list goes away.
+The state of a checklist with no items left to check. A finished checklist goes away.
 _Avoid_: Completed, archived, done
 
 **Expired**:
-The state of a list that was left untouched for longer than its kill time. An expired list goes away without the person cleaning it up.
+The state of a checklist that was left untouched for longer than the kill time. It goes away without the person cleaning it up.
 _Avoid_: Overdue, stale
 
 **Discarded**:
-The state of a list the person threw away before it finished or expired.
+The state of a checklist the person threw away before it finished or expired.
 _Avoid_: Deleted, cancelled, archived
 
 **Kill time**:
-How long a list may go untouched before it expires.
+How long a checklist may go untouched before it expires.
 _Avoid_: Timeout, deadline, due date
-
-### What they contain
-
-**Item**:
-One thing to take, such as "gloves", or to do, such as "close curtains". It can belong to several sublists but appears only once on a list.
-_Avoid_: Task, to-do, entry
