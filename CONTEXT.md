@@ -23,8 +23,12 @@ The one kit that is part of every list automatically, for things such as wallet 
 _Avoid_: Default, favourites
 
 **Item**:
-One thing to take, such as "wallet", or to do, such as "feed the fish". It can belong to several lists and kits.
+One thing to take, such as "wallet", or to do, such as "feed the fish". It can belong to several lists and kits and is still the same item in each.
 _Avoid_: Task, to-do, entry
+
+**Last thing**:
+An item that always comes at the end of a flashy, such as "lock the door".
+_Avoid_: Priority, final step
 
 ### What goes away
 
